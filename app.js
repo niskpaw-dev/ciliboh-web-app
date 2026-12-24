@@ -1,509 +1,402 @@
 // =====================================================
-// APP LOGIC - Form handlers & business logic
-// v2.3: Payment update modal
+// LOGIK - Borang, tindakan, WhatsApp
 // =====================================================
 
-function parsePrice(val) {
-    if (typeof val === 'number') return isNaN(val) ? 0 : val;
-    if (val == null || val === '') return 0;
-    const cleaned = String(val).replace(/[^\d.-]/g, '');
-    const num = parseFloat(cleaned);
-    return isNaN(num) ? 0 : num;
+const form = { paid: 'none', cat: 'Retail', payMode: 'full', payId: null, payBefore: 0, swapId: null, restock: null };
+
+// ---------- ORDER BARU ----------
+
+function currentOrder() {
+    const custName = $('input-customer').value;
+    const customer = findCustomer(custName);
+    const prodName = $('product-picker').querySelector('input:checked')?.value || '';
+    const product = products().find(p => String(p[1]) === prodName);
+    const qty = parseInt($('input-qty').value, 10) || 0;
+    const unit = customer && product ? priceFor(customer, product) : 0;
+    const total = round2(unit * qty);
+    const paid = form.paid === 'full' ? total : form.paid === 'part' ? round2(num($('input-paid').value)) : 0;
+    return { custName, customer, prodName, product, qty, unit, total, paid };
 }
 
-// ---------- ORDER FORM ----------
+// Retail = lajur D, selain itu (Kilang) = lajur E
+const priceFor = (customer, product) => num(customer[2] === 'Retail' ? product[3] : product[4]);
 
 function updatePrice() {
     if (!window.db) return;
+    const o = currentOrder();
 
-    const custName = document.getElementById('input-customer').value;
-    const prodName = document.getElementById('input-product').value;
-    const qty = parseInt(document.getElementById('input-qty').value) || 1;
-
-    const customer = window.db.customers.find(c => c[1] === custName);
-    const product = window.db.products.find(p => p[1] === prodName);
-
-    if (!customer || !product) return;
-
-    const category = customer[2];
-
-    const badge = document.getElementById('cust-tier-badge');
-    badge.innerText = `TIER: ${category}`;
-    badge.className = `text-[9px] font-bold uppercase ${
-        category === 'Kilang' ? 'text-orange-500' : 'text-blue-500'
-    }`;
-
-    const unitPrice = parsePrice(category === 'Retail' ? product[3] : product[4]);
-
-    window.total = unitPrice * qty;
-    document.getElementById('display-total').innerText = `RM ${window.total.toFixed(2)}`;
-
-    const stock = parseInt(product[5]) || 0;
-    const stockEl = document.getElementById('product-stock');
-    if (stockEl) {
-        stockEl.innerText = `STOK: ${stock}`;
-        stockEl.className = `text-[9px] font-bold uppercase ${
-            stock <= 0 ? 'text-red-500' : (stock < 10 ? 'text-orange-500' : 'text-gray-500')
-        }`;
-    }
-}
-
-async function submitOrder() {
-    if (!window.db) {
-        showError("Data belum dimuatkan. Sila refresh.");
-        return;
-    }
-
-    const custName = document.getElementById('input-customer').value;
-    const prodName = document.getElementById('input-product').value;
-    const customer = window.db.customers.find(c => c[1] === custName);
-
-    if (!customer) { showError("Sila pilih pelanggan."); return; }
-    if (!prodName) { showError("Sila pilih produk."); return; }
-    if (!window.total || window.total <= 0) {
-        showError("Total tidak sah. Sila semak kuantiti dan produk.");
-        return;
-    }
-
-    const btn = event.target;
-    setButtonLoading(btn, true, 'Menghantar...');
-
-    const qty = parseInt(document.getElementById('input-qty').value) || 1;
-    const paid = parseFloat(document.getElementById('input-paid').value) || 0;
-    const total = window.total;
-
-    const payload = {
-        action: 'addOrder',
-        custName: custName,
-        category: customer[2],
-        product: prodName,
-        qty: qty,
-        grossAmount: total,
-        amountPaid: paid
-    };
-
-    const res = await apiPost(payload);
-    setButtonLoading(btn, false);
-
-    if (res.result === 'success') {
-        const orderId = res.orderId;
-        const hasPhone = customer[3] && String(customer[3]).trim();
-
-        let promptMsg = `✓ Order ${orderId} berjaya disimpan!`;
-        if (res.stockWarning) promptMsg += `\n⚠️ ${res.stockWarning}`;
-
-        if (hasPhone) {
-            promptMsg += `\n\nHantar confirmation WhatsApp ke ${custName}?`;
-            if (confirm(promptMsg)) {
-                sendConfirmation(orderId, custName, prodName, qty, total, paid);
-            }
-        } else {
-            alert(promptMsg);
-        }
-
-        resetOrderForm();
-        await fetchInitialData();
-        switchView('dashboard');
-    } else {
-        showError(`Gagal: ${res.error || 'Unknown error'}`);
-    }
-}
-
-function resetOrderForm() {
-    document.getElementById('input-qty').value = 1;
-    document.getElementById('input-paid').value = '';
-    window.total = 0;
-    document.getElementById('display-total').innerText = 'RM 0.00';
-}
-
-// ---------- CUSTOMER ----------
-
-async function submitCustomer() {
-    const name = document.getElementById('nc-name').value.trim();
-    const cat = document.getElementById('nc-cat').value;
-    const phone = document.getElementById('nc-phone').value.trim();
-
-    if (!name || !phone) {
-        showError("Sila masukkan Nama dan No Telefon.");
-        return;
-    }
-
-    const btn = event.target;
-    setButtonLoading(btn, true, 'Menyimpan...');
-
-    const res = await apiPost({
-        action: 'addCustomer',
-        name: name, category: cat, phone: phone, address: "-"
+    document.querySelectorAll('[data-price]').forEach(el => {
+        const p = products().find(x => String(x[1]) === el.dataset.price);
+        el.textContent = o.customer && p ? rm(priceFor(o.customer, p)) : '';
     });
 
-    setButtonLoading(btn, false);
+    $('display-total').textContent = rm(o.total);
+    $('total-sum').textContent = o.total ? `${count(o.qty)} × ${rm(o.unit)}` : 'Jumlah';
 
-    if (res.result === 'success') {
-        showSuccess("Pelanggan baru berjaya disimpan!");
-        document.getElementById('nc-name').value = '';
-        document.getElementById('nc-phone').value = '';
-        document.getElementById('new-cust-box').classList.add('hidden');
-        await fetchInitialData();
-    } else {
-        showError(`Gagal: ${res.error || 'Unknown error'}`);
-    }
+    const hint = $('stock-hint');
+    if (!o.product) { hint.textContent = ''; return; }
+    const after = num(o.product[5]) - o.qty;
+    hint.classList.toggle('warn', after < 0);
+    hint.textContent = after < 0
+        ? `Stok ada ${count(o.product[5])}. Kurang ${count(-after)} unit untuk order ini.`
+        : `Stok ada ${count(o.product[5])}. Tinggal ${count(after)} selepas order ini.`;
 }
 
-// ---------- DELIVERY STATUS ----------
-
-async function updateSt(id, st) {
-    const btn = event.target;
-    setButtonLoading(btn, true, '...');
-
-    const res = await apiPost({ action: 'updateStatus', orderId: id, status: st });
-    setButtonLoading(btn, false);
-
-    if (res.result === 'success') {
-        showSuccess(`Status: ${st}`);
-        await fetchInitialData();
-    } else {
-        showError(`Gagal kemaskini: ${res.error || 'Unknown error'}`);
-    }
+function setPaid(mode) {
+    form.paid = mode;
+    press('paid-seg', 'paid', mode);
+    $('deposit-box').hidden = mode !== 'part';
 }
 
-// ---------- EXPENSE ----------
+async function submitOrder(btn) {
+    const o = currentOrder();
+    if (!window.db) return toast('Data belum dimuatkan.', { bad: true });
+    if (!o.customer) return invalid('input-customer', 'Pilih pelanggan dahulu.');
+    if (!o.product) return toast('Pilih produk dahulu.', { bad: true });
+    if (o.qty < 1) return invalid('input-qty', 'Isi kuantiti sekurang-kurangnya 1.');
+    if (o.total <= 0) return toast(`Harga ${o.prodName} belum diisi dalam Sheet.`, { bad: true });
+    if (form.paid === 'part' && o.paid <= 0) return invalid('input-paid', 'Isi jumlah deposit.');
 
-async function submitExpense() {
-    const cat = document.getElementById('exp-cat').value;
-    const amt = parseFloat(document.getElementById('exp-amt').value);
-
-    if (!amt || amt <= 0) {
-        showError("Sila masukkan amaun yang sah.");
-        return;
-    }
-
-    const btn = event.target;
-    setButtonLoading(btn, true, 'Menyimpan...');
-
-    const res = await apiPost({
-        action: 'addExpense', category: cat, amount: amt, details: 'App'
+    const res = await send(btn, {
+        action: 'addOrder', custName: o.custName, category: o.customer[2], product: o.prodName,
+        qty: o.qty, grossAmount: o.total, amountPaid: o.paid
     });
+    if (!res) return;
 
-    setButtonLoading(btn, false);
+    $('done-cust').textContent = o.custName;
+    $('done-id').textContent = res.orderId;
+    $('done-text').textContent = `${o.prodName} × ${count(o.qty)}, ${rm(o.total)}.`
+        + (num(res.newStock) < 0 ? ` Stok sekarang ${count(res.newStock)}, perlu diisi.` : '');
+    const url = whatsappUrl(o.custName, buildConfirmation(res.orderId, o));
+    $('done-wa').hidden = !url;
+    if (url) $('done-wa').href = url;
+    $('done-dialog').showModal();
 
-    if (res.result === 'success') {
-        showSuccess("Kos disimpan!");
-        document.getElementById('exp-amt').value = '';
-        await fetchInitialData();
-    } else {
-        showError(`Gagal: ${res.error || 'Unknown error'}`);
-    }
+    $('order-form').reset();
+    setPaid('none');
+    switchView('dashboard');
+    fetchInitialData();
 }
 
-// ---------- RETURNS ----------
+// ---------- PELANGGAN ----------
 
-function openReturnModal(orderId, productName, originalQty) {
-    document.getElementById('rt-order-id').innerText = orderId;
-    document.getElementById('rt-product-name').innerText = productName;
-    document.getElementById('rt-original-qty').innerText = originalQty;
-    document.getElementById('rt-order-id-hidden').value = orderId;
-    document.getElementById('rt-product-hidden').value = productName;
-    document.getElementById('rt-qty').value = 1;
-    document.getElementById('rt-reason').value = 'Pakej Pecah';
-    document.getElementById('return-modal').classList.remove('hidden');
+function openCustomer() {
+    $('customer-form').reset();
+    form.cat = 'Retail';
+    press('nc-cat', 'cat', form.cat);
+    $('customer-dialog').showModal();
 }
 
-function closeReturnModal() {
-    document.getElementById('return-modal').classList.add('hidden');
+async function submitCustomer(btn) {
+    const name = $('nc-name').value.trim();
+    const phone = $('nc-phone').value.trim();
+    if (!name) return invalid('nc-name', 'Isi nama kedai.');
+    if (!formatPhone(phone)) return invalid('nc-phone', 'Nombor telefon tidak lengkap.');
+
+    const res = await send(btn, { action: 'addCustomer', name, category: form.cat, phone, address: '-' });
+    if (!res) return;
+    // Terus masuk senarai dan dipilih, tak perlu cari
+    window.db.customers.push([res.custId, name, form.cat, phone, '-']);
+    renderOrderForm();
+    $('input-customer').value = name;
+    updatePrice();
+    $('customer-dialog').close();
+    toast(`${name} disimpan`);
+    fetchInitialData();
 }
 
-async function submitReturn() {
-    const orderId = document.getElementById('rt-order-id-hidden').value;
-    const product = document.getElementById('rt-product-hidden').value;
-    const qty = parseInt(document.getElementById('rt-qty').value);
-    const reason = document.getElementById('rt-reason').value;
+// ---------- PENGHANTARAN ----------
+// Skrin berubah serta-merta, simpan di belakang. Kalau gagal, balik asal.
 
-    if (!qty || qty <= 0) {
-        showError("Sila masukkan kuantiti yang sah.");
-        return;
-    }
+const statusQueue = {};
+const pendingStatus = {}; // id -> status yang belum sah disimpan
 
-    const btn = event.target;
-    setButtonLoading(btn, true, 'Menyimpan...');
+/** Auto-sync tak boleh timpa status yang masih dalam perjalanan ke server. */
+function keepPendingStatus(data) {
+    data.orders.forEach(o => { if (pendingStatus[o[0]]) o[12] = pendingStatus[o[0]]; });
+}
 
-    const res = await apiPost({
-        action: 'addReturn',
-        orderId: orderId, product: product, qty: qty, reason: reason
+function setStatus(id, status, canUndo = true) {
+    const row = window.db.orders.find(o => String(o[0]) === id);
+    if (!row || row[12] === status) return;
+    const before = toOrder(row).delivery;
+    row[12] = status;
+    pendingStatus[id] = status;
+    renderTracking();
+    renderOrders();
+    const label = STEPS.find(s => s[0] === status)[1];
+    toast(`${row[2]}: ${label}`, { undo: canUndo ? () => setStatus(id, before, false) : null });
+
+    // Order sama: hantar ikut turutan, supaya tekan laju pun hasil akhir betul
+    statusQueue[id] = (statusQueue[id] || Promise.resolve()).then(async () => {
+        const res = await apiPost({ action: 'updateStatus', orderId: id, status });
+        if (pendingStatus[id] === status) delete pendingStatus[id];
+        if (res.result === 'success') return;
+        const now = window.db.orders.find(o => String(o[0]) === id);
+        if (now && now[12] === status) now[12] = before;
+        renderTracking();
+        renderOrders();
+        toast(`Status ${row[2]} tidak disimpan. ${res.error || ''}`, { bad: true });
     });
-
-    setButtonLoading(btn, false);
-
-    if (res.result === 'success') {
-        showSuccess(`Return ${res.returnId} direkodkan. Stok baki: ${res.newStock}`);
-        closeReturnModal();
-        await fetchInitialData();
-    } else {
-        showError(`Gagal: ${res.error || 'Unknown error'}`);
-    }
 }
 
-// ---------- RESTOCK ----------
+// ---------- BAYARAN ----------
 
-async function submitRestock(productName) {
-    const inputId = `restock-input-${cssEscape(productName)}`;
-    const input = document.getElementById(inputId);
-    const qty = parseInt(input.value);
+function openPayment(id) {
+    const o = findOrder(id);
+    if (!o) return;
+    form.payId = id;
+    form.payBefore = o.paid;
+    $('pay-cust').textContent = o.cust;
+    $('pay-order-id').textContent = o.id;
+    $('pay-total').textContent = rm(o.net);
+    $('pay-paid').textContent = rm(o.paid);
+    $('pay-balance').textContent = rm(o.balance);
+    $('pay-amount').value = '';
+    setPayMode('full');
+    $('payment-dialog').showModal();
+}
 
-    if (!qty || qty <= 0) {
-        showError("Sila masukkan kuantiti yang sah.");
-        return;
-    }
+function setPayMode(mode) {
+    form.payMode = mode;
+    press('paymode-seg', 'paymode', mode);
+    $('pay-amount-box').hidden = mode !== 'part';
+    if (mode === 'part') $('pay-amount').focus();
+}
 
-    const btn = event.target;
-    setButtonLoading(btn, true, '...');
+async function submitPayment(btn) {
+    const o = findOrder(form.payId);
+    const amount = form.payMode === 'full' ? o.balance : round2(num($('pay-amount').value));
+    if (amount <= 0) return invalid('pay-amount', 'Isi amaun yang diterima.');
 
-    const res = await apiPost({
-        action: 'restock', product: productName, qty: qty
+    // Server tolak kalau bayaran order ini dah berubah sejak dialog dibuka
+    const res = await send(btn, {
+        action: 'updatePayment', orderId: o.id, payFull: form.payMode === 'full', amount, paidBefore: form.payBefore
     });
+    if (!res) return;
+    $('payment-dialog').close();
+    toast(res.isOverpaid ? `Lunas. Terlebih bayar ${rm(-res.newBalance)}`
+        : res.newBalance > 0 ? `Bayaran disimpan. Baki ${rm(res.newBalance)}`
+        : `${o.cust} dah lunas`);
+    fetchInitialData();
+}
 
-    setButtonLoading(btn, false);
+// ---------- GANTI BARANG ----------
 
-    if (res.result === 'success') {
-        showSuccess(`Stok ${productName} sekarang: ${res.newStock}`);
-        input.value = '';
-        await fetchInitialData();
-    } else {
-        showError(`Gagal: ${res.error || 'Unknown error'}`);
-    }
+function openSwap(id) {
+    const o = findOrder(id);
+    if (!o) return;
+    form.swapId = id;
+    $('return-form').reset();
+    $('rt-cust').textContent = o.cust;
+    $('rt-product').textContent = `${o.product} × ${count(o.qty)}`;
+    $('rt-qty').value = 1;
+    $('rt-qty').max = o.qty;
+    $('return-dialog').showModal();
+}
+
+async function submitReturn(btn) {
+    const o = findOrder(form.swapId);
+    const qty = parseInt($('rt-qty').value, 10);
+    if (!(qty >= 1)) return invalid('rt-qty', 'Isi kuantiti sekurang-kurangnya 1.');
+    if (qty > o.qty) return invalid('rt-qty', `Order asal cuma ${count(o.qty)} unit.`);
+
+    const res = await send(btn, { action: 'addReturn', orderId: o.id, product: o.product, qty, reason: $('rt-reason').value });
+    if (!res) return;
+    $('return-dialog').close();
+    toast(`${count(qty)} unit diganti. Stok tinggal ${count(res.newStock)}`);
+    fetchInitialData();
+}
+
+// ---------- STOK & KOS ----------
+
+function openRestock(name) {
+    const p = products().find(x => String(x[1]) === name);
+    form.restock = name;
+    $('rs-product').textContent = name;
+    $('rs-now').textContent = `Stok sekarang ${count(p[5])}`;
+    $('rs-qty').value = '';
+    $('restock-dialog').showModal();
+}
+
+async function submitRestock(btn) {
+    const qty = parseInt($('rs-qty').value, 10);
+    if (!(qty >= 1)) return invalid('rs-qty', 'Isi berapa unit masuk.');
+    const res = await send(btn, { action: 'restock', product: form.restock, qty });
+    if (!res) return;
+    $('restock-dialog').close();
+    toast(`${form.restock}: stok sekarang ${count(res.newStock)}`);
+    fetchInitialData();
+}
+
+async function submitExpense(btn) {
+    const amount = round2(num($('exp-amt').value));
+    const category = $('exp-cat').value;
+    if (amount <= 0) return invalid('exp-amt', 'Isi amaun kos.');
+    const res = await send(btn, { action: 'addExpense', category, amount, details: 'App' });
+    if (!res) return;
+    $('exp-amt').value = '';
+    toast(`Kos ${category} ${rm(amount)} disimpan`);
+    fetchInitialData();
 }
 
 // =====================================================
-// PAYMENT UPDATE (v2.3)
-// =====================================================
-
-/**
- * Buka modal payment untuk order tertentu.
- * Pre-fill dengan info order: total, dah bayar, baki.
- */
-function openPaymentModal(orderId) {
-    const order = (window.db.orders || []).find(o => o[0] === orderId);
-    if (!order) {
-        showError("Order tidak dijumpai.");
-        return;
-    }
-
-    const net = parseFloat(order[8]) || parseFloat(order[6]) || 0;
-    const paid = parseFloat(order[9]) || 0;
-    const balance = net - paid;
-
-    // Pre-fill modal
-    document.getElementById('pay-order-id').innerText = orderId;
-    document.getElementById('pay-order-id-hidden').value = orderId;
-    document.getElementById('pay-cust-name').innerText = order[2] || '-';
-    document.getElementById('pay-total').innerText = `RM ${net.toFixed(2)}`;
-    document.getElementById('pay-paid').innerText = `RM ${paid.toFixed(2)}`;
-    document.getElementById('pay-balance').innerText = `RM ${balance.toFixed(2)}`;
-    document.getElementById('pay-full-label').innerText = `Bayar penuh baki (RM ${balance.toFixed(2)})`;
-
-    // Reset radio ke default (full)
-    document.getElementById('pay-mode-full').checked = true;
-    document.getElementById('pay-mode-partial').checked = false;
-    document.getElementById('pay-amount-input').value = '';
-    document.getElementById('pay-amount-input').disabled = true;
-
-    document.getElementById('payment-modal').classList.remove('hidden');
-}
-
-function closePaymentModal() {
-    document.getElementById('payment-modal').classList.add('hidden');
-}
-
-/**
- * Toggle antara mode "Bayar penuh" dan "Bayar sebahagian".
- * Bila partial dipilih, enable input dan focus.
- */
-function togglePaymentMode() {
-    const isFull = document.getElementById('pay-mode-full').checked;
-    const input = document.getElementById('pay-amount-input');
-    input.disabled = isFull;
-    if (isFull) {
-        input.value = '';
-    } else {
-        setTimeout(() => input.focus(), 50);
-    }
-}
-
-async function submitPayment() {
-    const orderId = document.getElementById('pay-order-id-hidden').value;
-    const isFull = document.getElementById('pay-mode-full').checked;
-
-    let payload = { action: 'updatePayment', orderId: orderId };
-
-    if (isFull) {
-        payload.payFull = true;
-    } else {
-        const amount = parseFloat(document.getElementById('pay-amount-input').value);
-        if (!amount || amount <= 0) {
-            showError("Sila masukkan amaun yang sah.");
-            return;
-        }
-        payload.amount = amount;
-        payload.payFull = false;
-    }
-
-    const btn = event.target;
-    setButtonLoading(btn, true, 'Menyimpan...');
-
-    const res = await apiPost(payload);
-    setButtonLoading(btn, false);
-
-    if (res.result === 'success') {
-        let msg = `Bayaran direkodkan!\nStatus: ${res.newStatus}`;
-        if (res.isOverpaid) {
-            msg += `\n⚠️ Lebih bayar RM ${Math.abs(res.newBalance).toFixed(2)}`;
-        }
-        showSuccess(msg);
-        closePaymentModal();
-        await fetchInitialData();
-    } else {
-        showError(`Gagal: ${res.error || 'Unknown error'}`);
-    }
-}
-
-// =====================================================
-// WHATSAPP CLICK-TO-CHAT
+// WHATSAPP (click to chat)
+// Tukar ayat mesej di sini sahaja.
 // =====================================================
 
 function formatPhone(phone) {
-    if (!phone) return null;
-    let cleaned = String(phone).replace(/[^\d]/g, '');
-    if (!cleaned) return null;
-    if (cleaned.startsWith('60')) return cleaned;
-    if (cleaned.startsWith('0')) return '60' + cleaned.substring(1);
-    return '60' + cleaned;
+    let d = String(phone ?? '').replace(/\D/g, '');
+    if (d.startsWith('60')) { /* dah lengkap */ }
+    else if (d.startsWith('0')) d = '6' + d;
+    else d = '60' + d;
+    return d.length >= 10 && d.length <= 13 ? d : null;
 }
 
-function sendWhatsApp(custName, message) {
-    const customer = window.db.customers.find(c => c[1] === custName);
-    if (!customer) {
-        showError(`Pelanggan tidak dijumpai: ${custName}`);
-        return;
-    }
-
-    const phone = formatPhone(customer[3]);
-    if (!phone) {
-        showError(`Nombor telefon tidak sah untuk ${custName}`);
-        return;
-    }
-
-    const url = `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
-    window.open(url, '_blank');
+function whatsappUrl(custName, message) {
+    const phone = formatPhone(findCustomer(custName)?.[3]);
+    return phone ? `https://wa.me/${phone}?text=${encodeURIComponent(message)}` : null;
 }
 
-function buildConfirmation(orderId, custName, product, qty, total, paid) {
-    const balance = total - paid;
-    return `Salam ${custName},
+function buildConfirmation(orderId, o) {
+    return `Salam ${o.custName},
 Order #${orderId} dah diterima ✓
 
-Produk: ${product} x ${qty}
-Total: RM ${total.toFixed(2)}
-Bayar: RM ${paid.toFixed(2)}
-Baki: RM ${balance.toFixed(2)}
+Produk: ${o.prodName} x ${o.qty}
+Total: ${rm(o.total)}
+Bayar: ${rm(o.paid)}
+Baki: ${rm(o.total - o.paid)}
 
-Status: Pending
 Akan kemaskini bila siap diproses 🌶️
 
 - Cili Boh`;
 }
 
-function buildStatusUpdate(orderId, custName, status) {
-    if (status === 'Processing') {
-        return `Salam ${custName},
-Order #${orderId} sedang diproses 🔄
-
-Akan inform bila siap untuk hantar.
-
-- Cili Boh`;
-    }
-    if (status === 'Delivery') {
-        return `Salam ${custName},
-Order #${orderId} dah dihantar 🚚
-
-Sila confirm bila terima ya.
-
-- Cili Boh`;
-    }
-    if (status === 'Completed') {
-        return `Salam ${custName},
-Order #${orderId} dah selesai ✓
-Terima kasih atas sokongan! 🙏
-
-- Cili Boh`;
-    }
-    return `Salam ${custName},
-Update Order #${orderId}
-Status sekarang: ${status}
-
-- Cili Boh`;
+function buildStatusUpdate(o) {
+    const body = {
+        Pending: `Order #${o.id} dah diterima ✓\n\nAkan kemaskini bila siap diproses.`,
+        Processing: `Order #${o.id} sedang diproses 🔄\n\nAkan inform bila siap untuk hantar.`,
+        Delivery: `Order #${o.id} dah dihantar 🚚\n\nSila confirm bila terima ya.`,
+        Completed: `Order #${o.id} dah selesai ✓\nTerima kasih atas sokongan! 🙏`
+    }[o.delivery];
+    return `Salam ${o.cust},\n${body}\n\n- Cili Boh`;
 }
 
-function buildPaymentReminder(orderId, custName, total, paid) {
-    const balance = total - paid;
-    return `Salam ${custName},
-Reminder untuk Order #${orderId}
+function buildPaymentReminder(o) {
+    return `Salam ${o.cust},
+Reminder untuk Order #${o.id}
 
-Total: RM ${total.toFixed(2)}
-Bayar: RM ${paid.toFixed(2)}
-Baki: RM ${balance.toFixed(2)}
+Total: ${rm(o.net)}
+Bayar: ${rm(o.paid)}
+Baki: ${rm(o.balance)}
 
 Boleh transfer? Terima kasih 🙏
 
 - Cili Boh`;
 }
 
-function sendConfirmation(orderId, custName, product, qty, total, paid) {
-    const message = buildConfirmation(orderId, custName, product, qty, total, paid);
-    sendWhatsApp(custName, message);
+// =====================================================
+// PENGURUSAN BORANG & KLIK
+// =====================================================
+
+/** Hantar ke server dengan butang dikunci. Pulang null kalau gagal; isi borang kekal. */
+async function send(btn, payload) {
+    const label = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = 'Menyimpan';
+    const res = await apiPost(payload);
+    btn.disabled = false;
+    btn.textContent = label;
+    if (res.result === 'success') return res;
+    toast(res.error || 'Tidak dapat disimpan.', { bad: true });
+    return null;
 }
 
-function sendStatusWA(orderId) {
-    const order = (window.db.orders || []).find(o => o[0] === orderId);
-    if (!order) {
-        showError("Order tidak dijumpai.");
+function invalid(id, message) {
+    const el = $(id);
+    el.setAttribute('aria-invalid', 'true');
+    el.addEventListener('input', () => el.removeAttribute('aria-invalid'), { once: true });
+    el.focus();
+    toast(message, { bad: true });
+}
+
+function askForKey(wasWrong) {
+    store.del(PASS_KEY);
+    store.del(CACHE_KEY);
+    $('key-text').textContent = wasWrong ? 'Kata laluan tidak sah. Cuba lagi.' : 'Sekali sahaja untuk peranti ini.';
+    $('key-input').value = '';
+    if (!$('key-dialog').open) $('key-dialog').showModal();
+}
+
+async function submitKey(btn) {
+    const key = $('key-input').value.trim();
+    if (!key) return;
+    btn.disabled = true;
+    store.set(PASS_KEY, key);
+    const ok = await fetchInitialData();
+    btn.disabled = false;
+    if (ok) $('key-dialog').close();
+}
+
+const FORMS = {
+    'order-form': submitOrder, 'customer-form': submitCustomer, 'payment-form': submitPayment,
+    'return-form': submitReturn, 'restock-form': submitRestock, 'expense-form': submitExpense, 'key-form': submitKey
+};
+const ACTIONS = {
+    refresh: () => fetchInitialData(),
+    close: el => el.closest('dialog').close(),
+    'show-owed': () => { view.pay = 'owed'; renderOrders(); $('pay-seg').scrollIntoView({ block: 'start', behavior: 'smooth' }); },
+    'new-customer': openCustomer,
+    pay: el => openPayment(el.dataset.id),
+    swap: el => openSwap(el.dataset.id),
+    status: el => setStatus(el.dataset.id, el.dataset.status),
+    restock: el => openRestock(el.dataset.product)
+};
+
+document.addEventListener('submit', e => {
+    const handler = FORMS[e.target.id];
+    if (!handler) return;
+    e.preventDefault();
+    const btn = e.target.querySelector('[type=submit]');
+    if (!btn.disabled) handler(btn);
+});
+
+document.addEventListener('click', e => {
+    const el = e.target.closest('button');
+    if (!el) {
+        // Tekan luar dialog untuk tutup, kecuali kata laluan
+        if (e.target.matches('dialog') && e.target.id !== 'key-dialog') {
+            const r = e.target.getBoundingClientRect();
+            if (e.clientY < r.top || e.clientY > r.bottom || e.clientX < r.left || e.clientX > r.right) e.target.close();
+        }
         return;
     }
-    const custName = order[2];
-    const status = order[12] || 'Pending';
-    const message = buildStatusUpdate(orderId, custName, status);
-    sendWhatsApp(custName, message);
-}
+    const d = el.dataset;
+    if (d.view || d.goto) switchView(d.view || d.goto);
+    else if (d.act) ACTIONS[d.act]?.(el);
+    else if (d.period) { view.period = d.period; renderSummary(); }
+    else if (d.payfilter) { view.pay = d.payfilter; renderOrders(); }
+    else if (d.trackfilter) { view.track = d.trackfilter; renderTracking(); }
+    else if (d.paid) { setPaid(d.paid); updatePrice(); if (d.paid === 'part') $('input-paid').focus(); }
+    else if (d.paymode) setPayMode(d.paymode);
+    else if (d.cat) { form.cat = d.cat; press('nc-cat', 'cat', d.cat); }
+    else if (d.qty) { $('input-qty').value = d.qty; updatePrice(); }
+    else if (d.step) { $('input-qty').value = Math.max(1, (parseInt($('input-qty').value, 10) || 0) + Number(d.step)); updatePrice(); }
+});
 
-function sendPaymentReminderForOrder(orderId) {
-    const order = (window.db.orders || []).find(o => o[0] === orderId);
-    if (!order) {
-        showError("Order tidak dijumpai.");
-        return;
-    }
-    const custName = order[2];
-    const total = parseFloat(order[8]) || parseFloat(order[6]) || 0;
-    const paid = parseFloat(order[9]) || 0;
-    const message = buildPaymentReminder(orderId, custName, total, paid);
-    sendWhatsApp(custName, message);
-}
+$('order-form').addEventListener('input', updatePrice);
+$('key-dialog').addEventListener('cancel', e => e.preventDefault());
 
-// ---------- HELPERS ----------
+// Auto-sync bila app dibuka semula atau internet kembali
+document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && Date.now() - (window.dbTime || 0) > 60000) fetchInitialData();
+});
+window.addEventListener('online', () => fetchInitialData());
 
-function setButtonLoading(btn, loading, loadingText) {
-    if (!btn) return;
-    if (loading) {
-        btn.dataset.originalText = btn.innerText;
-        btn.innerText = loadingText || 'Loading...';
-        btn.disabled = true;
-        btn.style.opacity = '0.6';
-        btn.style.cursor = 'not-allowed';
-    } else {
-        btn.innerText = btn.dataset.originalText || btn.innerText;
-        btn.disabled = false;
-        btn.style.opacity = '1';
-        btn.style.cursor = '';
-    }
-}
+setPaid('none');
+loadCache();
+fetchInitialData();
 
-function cssEscape(str) {
-    return String(str || '').replace(/[^a-zA-Z0-9]/g, '_');
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    navigator.serviceWorker.register('sw.js').catch(e => console.warn('sw:', e));
 }

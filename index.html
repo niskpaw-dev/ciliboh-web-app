@@ -2,246 +2,282 @@
 <html lang="ms">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
-    <title>Cili Boh System v2</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="stylesheet" href="style.css">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#e0e5ec">
+    <meta name="robots" content="noindex">
+    <title>Cili Boh</title>
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" href="icon-192.png">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css?v=3">
 </head>
-<body class="bg-[#e0e5ec] flex items-center justify-center h-[100dvh] overflow-hidden">
+<body>
 
-    <div class="relative bg-[#e0e5ec] w-full h-full max-w-[450px] shadow-2xl overflow-hidden flex flex-col">
+<!-- Ikon -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+        <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></symbol>
+        <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+        <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+        <symbol id="i-truck" viewBox="0 0 24 24"><path d="M3 6h11v10H3zM14 10h4l3 3v3h-7z"/><circle cx="7.5" cy="17.5" r="2"/><circle cx="17" cy="17.5" r="2"/></symbol>
+        <symbol id="i-tub" viewBox="0 0 24 24"><path d="M4 4h16v4H4zM5.5 8l1.2 12h10.6L18.5 8M6.3 14c2-1.3 3.7 1.2 5.7 0s3.7 1.2 5.7 0"/></symbol>
+        <symbol id="i-sync" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.3-4L4 9M4 4v5h5M4 13a8 8 0 0 0 14.3 4L20 15M20 20v-5h-5"/></symbol>
+        <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 20l1.3-4.200A8 8 0 1 1 8.4 19z"/></symbol>
+        <symbol id="i-swap" viewBox="0 0 24 24"><path d="M4 8h13l-3.5-3.500M20 16H7l3.5 3.5"/></symbol>
+        <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    </defs>
+</svg>
 
-        <!-- Loading Overlay -->
-        <div id="loading-overlay" class="loading-overlay hidden">
-            <div class="loader"></div>
+<div class="app">
+
+    <header class="topbar">
+        <h1 class="brand">Cili Boh</h1>
+        <button type="button" class="sync" data-act="refresh" aria-label="Muat semula data">
+            <span id="sync-text" role="status">Memuatkan</span>
+            <svg class="icon"><use href="#i-sync"/></svg>
+        </button>
+    </header>
+
+    <nav class="nav" aria-label="Menu utama">
+        <button type="button" data-view="dashboard" aria-current="page"><svg class="icon"><use href="#i-home"/></svg><span>Utama</span></button>
+        <button type="button" data-view="order"><svg class="icon"><use href="#i-plus"/></svg><span>Order baru</span></button>
+        <button type="button" data-view="tracking"><svg class="icon"><use href="#i-truck"/></svg><span>Hantar</span></button>
+        <button type="button" data-view="report"><svg class="icon"><use href="#i-tub"/></svg><span>Stok &amp; kos</span></button>
+    </nav>
+
+    <main id="main">
+        <div id="notice" class="notice" role="alert" hidden>
+            <span id="notice-text"></span>
+            <button type="button" data-act="refresh">Cuba lagi</button>
         </div>
 
-        <!-- RETURN MODAL -->
-        <div id="return-modal" class="modal-overlay hidden" onclick="if(event.target===this)closeReturnModal()">
-            <div class="modal-content neu-card p-5 space-y-3">
-                <div class="flex justify-between items-center">
-                    <h3 class="text-sm font-bold text-gray-700">Return / Replacement</h3>
-                    <button onclick="closeReturnModal()" class="text-gray-400 text-lg font-bold leading-none">×</button>
+        <!-- UTAMA -->
+        <section id="view-dashboard" class="view dashboard">
+            <div class="summary">
+                <div class="panel ledger-panel">
+                    <div class="seg" id="period-seg" role="group" aria-label="Tempoh laporan">
+                        <button type="button" data-period="today">Hari ini</button>
+                        <button type="button" data-period="week">Minggu</button>
+                        <button type="button" data-period="month">Bulan</button>
+                        <button type="button" data-period="all">Semua</button>
+                    </div>
+                    <dl class="ledger">
+                        <div><dt>Jualan <small id="stat-count"></small></dt><dd id="stat-sales">–</dd></div>
+                        <div><dt>Tolak kos</dt><dd id="stat-cost">–</dd></div>
+                        <div class="ledger-total"><dt>Untung bersih</dt><dd id="stat-profit">–</dd></div>
+                    </dl>
+                </div>
+                <button type="button" class="owed" id="owed" data-act="show-owed" hidden>
+                    <span>Belum dikutip</span>
+                    <strong id="owed-amount"></strong>
+                    <span id="owed-count"></span>
+                </button>
+            </div>
+            <div class="orders">
+                <div class="head">
+                    <h2>Pesanan</h2>
+                    <div class="seg seg-small" id="pay-seg" role="group" aria-label="Tapis pesanan">
+                        <button type="button" data-payfilter="all">Terkini</button>
+                        <button type="button" data-payfilter="owed">Belum lunas</button>
+                    </div>
+                </div>
+                <div id="recent-orders-list"></div>
+            </div>
+        </section>
+
+        <!-- ORDER BARU -->
+        <section id="view-order" class="view" hidden>
+            <form id="order-form" class="order-form" novalidate>
+                <div class="panel form-panel">
+                    <div class="field">
+                        <div class="label-row">
+                            <label for="input-customer">Pelanggan</label>
+                            <button type="button" class="link" data-act="new-customer">Daftar pelanggan baru</button>
+                        </div>
+                        <select id="input-customer" class="input"></select>
+                    </div>
+
+                    <fieldset class="field">
+                        <legend>Produk</legend>
+                        <div id="product-picker" class="tubs"></div>
+                    </fieldset>
+
+                    <div class="field">
+                        <label for="input-qty">Kuantiti</label>
+                        <div class="qty">
+                            <button type="button" class="btn square" data-step="-1" aria-label="Kurang satu"><svg class="icon"><use href="#i-minus"/></svg></button>
+                            <input type="number" id="input-qty" class="input" value="1" min="1" step="1" inputmode="numeric">
+                            <button type="button" class="btn square" data-step="1" aria-label="Tambah satu"><svg class="icon"><use href="#i-plus"/></svg></button>
+                            <span class="quick">
+                                <button type="button" class="btn" data-qty="10">10</button>
+                                <button type="button" class="btn" data-qty="50">50</button>
+                                <button type="button" class="btn" data-qty="100">100</button>
+                            </span>
+                        </div>
+                        <p id="stock-hint" class="hint" role="status"></p>
+                    </div>
+
+                    <fieldset class="field">
+                        <legend>Bayaran</legend>
+                        <div class="seg" role="group" id="paid-seg">
+                            <button type="button" data-paid="none">Belum bayar</button>
+                            <button type="button" data-paid="part">Deposit</button>
+                            <button type="button" data-paid="full">Bayar penuh</button>
+                        </div>
+                        <div id="deposit-box" class="money-input" hidden>
+                            <span>RM</span>
+                            <input type="number" id="input-paid" class="input" min="0" step="0.01" inputmode="decimal" placeholder="0.00" aria-label="Jumlah deposit">
+                        </div>
+                    </fieldset>
                 </div>
 
-                <div class="text-[10px] space-y-1 bg-white/30 p-2 rounded-lg">
-                    <p><span class="text-gray-400">Order:</span> <b id="rt-order-id">-</b></p>
-                    <p><span class="text-gray-400">Produk:</span> <b id="rt-product-name">-</b> (asal: <span id="rt-original-qty">0</span>)</p>
+                <div class="order-bar">
+                    <div><span id="total-sum">Jumlah</span><strong id="display-total">RM 0.00</strong></div>
+                    <button type="submit" class="btn primary">Simpan order</button>
                 </div>
+            </form>
+        </section>
 
-                <input type="hidden" id="rt-order-id-hidden">
-                <input type="hidden" id="rt-product-hidden">
-
-                <div class="space-y-1">
-                    <label class="text-[10px] font-bold text-gray-400 uppercase ml-1">Kuantiti Rosak</label>
-                    <input type="number" id="rt-qty" class="neu-input w-full" value="1" min="1">
-                </div>
-
-                <div class="space-y-1">
-                    <label class="text-[10px] font-bold text-gray-400 uppercase ml-1">Sebab</label>
-                    <select id="rt-reason" class="neu-input w-full">
-                        <option>Pakej Pecah</option>
-                        <option>Cili Masam</option>
-                        <option>Cili Berkulat</option>
-                        <option>Quantity Kurang</option>
-                        <option>Lain-lain</option>
-                    </select>
-                </div>
-
-                <div class="text-[9px] text-gray-500 italic px-1">
-                    Stok akan dikurangkan untuk replacement units. Sales tidak terjejas.
-                </div>
-
-                <div class="flex gap-2">
-                    <button onclick="closeReturnModal()" class="neu-btn flex-1 py-3 text-xs font-bold text-gray-600">Batal</button>
-                    <button onclick="submitReturn()" class="neu-btn flex-1 py-3 text-xs font-bold bg-orange-500 text-white">SIMPAN</button>
+        <!-- PENGHANTARAN -->
+        <section id="view-tracking" class="view" hidden>
+            <div class="head">
+                <h2>Penghantaran</h2>
+                <div class="seg seg-small" id="track-seg" role="group" aria-label="Tapis penghantaran">
+                    <button type="button" data-trackfilter="open">Belum selesai</button>
+                    <button type="button" data-trackfilter="done">Selesai</button>
                 </div>
             </div>
-        </div>
+            <div id="tracking-list"></div>
+        </section>
 
-        <!-- PAYMENT MODAL (v2.3) -->
-        <div id="payment-modal" class="modal-overlay hidden" onclick="if(event.target===this)closePaymentModal()">
-            <div class="modal-content neu-card p-5 space-y-3">
-                <div class="flex justify-between items-center">
-                    <h3 class="text-sm font-bold text-gray-700">Update Bayaran</h3>
-                    <button onclick="closePaymentModal()" class="text-gray-400 text-lg font-bold leading-none">×</button>
-                </div>
-
-                <!-- Info ringkasan order -->
-                <div class="text-[10px] space-y-1 bg-white/30 p-3 rounded-lg">
-                    <div class="flex justify-between">
-                        <span class="text-gray-400">Order:</span>
-                        <b id="pay-order-id" class="truncate ml-2">-</b>
-                    </div>
-                    <div class="flex justify-between">
-                        <span class="text-gray-400">Pelanggan:</span>
-                        <b id="pay-cust-name" class="truncate ml-2">-</b>
-                    </div>
-                    <div class="flex justify-between mt-2 pt-2 border-t border-white/40">
-                        <span class="text-gray-400">Total:</span>
-                        <b id="pay-total">RM 0.00</b>
-                    </div>
-                    <div class="flex justify-between">
-                        <span class="text-gray-400">Sudah bayar:</span>
-                        <b id="pay-paid">RM 0.00</b>
-                    </div>
-                    <div class="flex justify-between">
-                        <span class="font-bold text-red-500">Baki:</span>
-                        <b id="pay-balance" class="text-red-500">RM 0.00</b>
-                    </div>
-                </div>
-
-                <input type="hidden" id="pay-order-id-hidden">
-
-                <!-- Pilihan mode bayaran -->
-                <div class="space-y-2 pt-1">
-                    <label class="flex items-center gap-2 text-xs cursor-pointer">
-                        <input type="radio" name="pay-mode" id="pay-mode-full" value="full" checked onchange="togglePaymentMode()" class="cursor-pointer">
-                        <span id="pay-full-label" class="font-bold text-gray-700">Bayar penuh baki</span>
-                    </label>
-                    <label class="flex items-center gap-2 text-xs cursor-pointer">
-                        <input type="radio" name="pay-mode" id="pay-mode-partial" value="partial" onchange="togglePaymentMode()" class="cursor-pointer">
-                        <span class="font-bold text-gray-700">Bayar sebahagian</span>
-                    </label>
-                    <input type="number" id="pay-amount-input" class="neu-input w-full" placeholder="Amaun (RM)" min="0.01" step="0.01" disabled>
-                </div>
-
-                <div class="text-[9px] text-gray-500 italic px-1">
-                    Status akan auto-update ikut amaun: Paid / Partial / Unpaid.
-                </div>
-
-                <div class="flex gap-2">
-                    <button onclick="closePaymentModal()" class="neu-btn flex-1 py-3 text-xs font-bold text-gray-600">Batal</button>
-                    <button onclick="submitPayment()" class="neu-btn flex-1 py-3 text-xs font-bold bg-green-500 text-white">SIMPAN</button>
-                </div>
+        <!-- STOK & KOS -->
+        <section id="view-report" class="view report" hidden>
+            <div class="stock-block">
+                <div class="head"><h2>Stok</h2></div>
+                <div class="panel"><div id="stock-list" class="tubs tubs-stock"></div></div>
             </div>
+            <div>
+                <div class="head"><h2>Rekod kos</h2></div>
+                <form id="expense-form" class="panel form-panel" novalidate>
+                    <div class="field">
+                        <label for="exp-cat">Jenis kos</label>
+                        <select id="exp-cat" class="input">
+                            <option>Cili Kering</option>
+                            <option>Gaji</option>
+                            <option>Utiliti</option>
+                            <option>Sewa</option>
+                            <option>Lain-lain</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="exp-amt">Amaun</label>
+                        <div class="money-input"><span>RM</span><input id="exp-amt" type="number" class="input" min="0" step="0.01" inputmode="decimal" placeholder="0.00"></div>
+                    </div>
+                    <button type="submit" class="btn primary">Simpan kos</button>
+                </form>
+            </div>
+            <div>
+                <div class="head"><h2>Barang diganti</h2></div>
+                <div id="returns-list"></div>
+            </div>
+        </section>
+    </main>
+</div>
+
+<!-- DIALOG: BAYARAN -->
+<dialog id="payment-dialog" aria-labelledby="pay-title">
+    <form id="payment-form" novalidate>
+        <div class="dlg-head"><h2 id="pay-title">Rekod bayaran</h2><button type="button" class="close" data-act="close" aria-label="Tutup"><svg class="icon"><use href="#i-close"/></svg></button></div>
+        <p class="dlg-sub"><b id="pay-cust"></b><span class="mono" id="pay-order-id"></span></p>
+        <dl class="ledger">
+            <div><dt>Jumlah order</dt><dd id="pay-total"></dd></div>
+            <div><dt>Tolak sudah bayar</dt><dd id="pay-paid"></dd></div>
+            <div class="ledger-total"><dt>Baki</dt><dd id="pay-balance"></dd></div>
+        </dl>
+        <div class="seg" id="paymode-seg" role="group" aria-label="Cara rekod">
+            <button type="button" data-paymode="full">Bayar penuh</button>
+            <button type="button" data-paymode="part">Sebahagian</button>
         </div>
+        <div id="pay-amount-box" class="money-input" hidden>
+            <span>RM</span><input type="number" id="pay-amount" class="input" min="0.01" step="0.01" inputmode="decimal" placeholder="0.00" aria-label="Amaun diterima">
+        </div>
+        <button type="submit" class="btn primary" id="pay-submit">Simpan bayaran</button>
+    </form>
+</dialog>
 
-        <header class="flex-shrink-0 p-6 text-center">
-            <h1 class="text-xl font-bold text-gray-700">CILI BOH SYSTEM</h1>
-            <p id="current-view-title" class="text-[10px] text-gray-500 uppercase tracking-widest mt-1">Dashboard</p>
-        </header>
+<!-- DIALOG: GANTI BARANG -->
+<dialog id="return-dialog" aria-labelledby="rt-title">
+    <form id="return-form" novalidate>
+        <div class="dlg-head"><h2 id="rt-title">Ganti barang rosak</h2><button type="button" class="close" data-act="close" aria-label="Tutup"><svg class="icon"><use href="#i-close"/></svg></button></div>
+        <p class="dlg-sub"><b id="rt-cust"></b><span id="rt-product"></span></p>
+        <div class="field"><label for="rt-qty">Berapa unit diganti</label><input type="number" id="rt-qty" class="input" min="1" step="1" inputmode="numeric"></div>
+        <div class="field"><label for="rt-reason">Sebab</label>
+            <select id="rt-reason" class="input">
+                <option>Pakej Pecah</option>
+                <option>Cili Masam</option>
+                <option>Cili Berkulat</option>
+                <option>Quantity Kurang</option>
+                <option>Lain-lain</option>
+            </select>
+        </div>
+        <p class="hint">Stok ditolak untuk barang ganti. Jualan tidak berubah.</p>
+        <button type="submit" class="btn primary">Simpan penggantian</button>
+    </form>
+</dialog>
 
-        <main class="flex-1 px-6 overflow-y-auto custom-scroll">
+<!-- DIALOG: TAMBAH STOK -->
+<dialog id="restock-dialog" aria-labelledby="rs-title">
+    <form id="restock-form" novalidate>
+        <div class="dlg-head"><h2 id="rs-title">Tambah stok</h2><button type="button" class="close" data-act="close" aria-label="Tutup"><svg class="icon"><use href="#i-close"/></svg></button></div>
+        <p class="dlg-sub"><b id="rs-product"></b><span id="rs-now"></span></p>
+        <div class="field"><label for="rs-qty">Unit baru masuk</label><input type="number" id="rs-qty" class="input" min="1" step="1" inputmode="numeric"></div>
+        <button type="submit" class="btn primary">Tambah stok</button>
+    </form>
+</dialog>
 
-            <!-- VIEW: DASHBOARD -->
-            <section id="view-dashboard" class="app-view space-y-6 pb-6">
-                <div class="grid grid-cols-2 gap-4">
-                    <div class="neu-card p-4">
-                        <span class="text-[9px] text-gray-400 font-bold uppercase">Sales</span>
-                        <p id="stat-sales" class="text-lg font-bold">RM 0.00</p>
-                    </div>
-                    <div class="neu-card p-4">
-                        <span class="text-[9px] text-gray-400 font-bold uppercase">Profit</span>
-                        <p id="stat-profit" class="text-lg font-bold text-green-600">RM 0.00</p>
-                    </div>
-                </div>
-                <div class="neu-card p-4">
-                    <h3 class="text-[10px] font-bold text-gray-400 uppercase mb-3">Pesanan Terkini</h3>
-                    <div id="recent-orders-list" class="space-y-3"></div>
-                </div>
-            </section>
+<!-- DIALOG: PELANGGAN BARU -->
+<dialog id="customer-dialog" aria-labelledby="nc-title">
+    <form id="customer-form" novalidate>
+        <div class="dlg-head"><h2 id="nc-title">Daftar pelanggan baru</h2><button type="button" class="close" data-act="close" aria-label="Tutup"><svg class="icon"><use href="#i-close"/></svg></button></div>
+        <div class="field"><label for="nc-name">Nama kedai</label><input id="nc-name" class="input" autocomplete="off" maxlength="80"></div>
+        <fieldset class="field">
+            <legend>Harga</legend>
+            <div class="seg" id="nc-cat" role="group">
+                <button type="button" data-cat="Retail">Retail</button>
+                <button type="button" data-cat="Kilang">Kilang</button>
+            </div>
+        </fieldset>
+        <div class="field"><label for="nc-phone">No. WhatsApp</label><input id="nc-phone" class="input" type="tel" inputmode="tel" autocomplete="off" placeholder="012 345 6789"></div>
+        <button type="submit" class="btn primary">Simpan pelanggan</button>
+    </form>
+</dialog>
 
-            <!-- VIEW: ORDER FORM -->
-            <section id="view-order" class="app-view hidden space-y-4 pb-6">
-                <div class="neu-card p-5 space-y-4">
+<!-- DIALOG: ORDER BERJAYA -->
+<dialog id="done-dialog" aria-labelledby="done-title">
+    <div class="dlg-head"><h2 id="done-title">Order disimpan</h2><button type="button" class="close" data-act="close" aria-label="Tutup"><svg class="icon"><use href="#i-close"/></svg></button></div>
+    <p class="dlg-sub"><b id="done-cust"></b><span class="mono" id="done-id"></span></p>
+    <p id="done-text"></p>
+    <a id="done-wa" class="btn primary wa" target="_blank" rel="noopener"><svg class="icon"><use href="#i-chat"/></svg>Hantar pengesahan WhatsApp</a>
+    <button type="button" class="btn" data-act="close">Tutup</button>
+</dialog>
 
-                    <div class="space-y-1">
-                        <div class="flex justify-between items-center px-1">
-                            <label class="text-[10px] font-bold text-gray-400 uppercase">Pelanggan</label>
-                            <span id="cust-tier-badge" class="text-[9px] font-bold text-orange-500 uppercase">TIER: -</span>
-                        </div>
-                        <select id="input-customer" class="neu-input w-full" onchange="updatePrice()"></select>
-                    </div>
+<!-- DIALOG: KATA LALUAN -->
+<dialog id="key-dialog" aria-labelledby="key-title">
+    <form id="key-form" novalidate>
+        <div class="dlg-head"><h2 id="key-title">Masukkan kata laluan</h2></div>
+        <p id="key-text">Sekali sahaja untuk peranti ini.</p>
+        <div class="field"><label for="key-input">Kata laluan</label><input id="key-input" class="input" type="password" autocomplete="current-password"></div>
+        <button type="submit" class="btn primary">Buka</button>
+    </form>
+</dialog>
 
-                    <div class="space-y-1">
-                        <div class="flex justify-between items-center px-1">
-                            <label class="text-[10px] font-bold text-gray-400 uppercase">Produk</label>
-                            <span id="product-stock" class="text-[9px] font-bold text-gray-500 uppercase">STOK: -</span>
-                        </div>
-                        <select id="input-product" class="neu-input w-full" onchange="updatePrice()"></select>
-                    </div>
+<div id="toast" class="toast" role="status" popover="manual"><span id="toast-text"></span><button type="button" id="toast-undo" hidden>Buat asal</button></div>
 
-                    <div class="grid grid-cols-2 gap-3">
-                        <div class="space-y-1">
-                            <label class="text-[10px] font-bold text-gray-400 uppercase ml-1">Kuantiti</label>
-                            <input type="number" id="input-qty" class="neu-input w-full" value="1" min="1" oninput="updatePrice()">
-                        </div>
-                        <div class="space-y-1">
-                            <label class="text-[10px] font-bold text-gray-400 uppercase ml-1">Deposit (RM)</label>
-                            <input type="number" id="input-paid" class="neu-input w-full" placeholder="0.00" min="0" step="0.01">
-                        </div>
-                    </div>
-
-                    <div class="neu-card p-4 bg-white/20 flex justify-between items-center">
-                        <span class="text-xs font-bold text-gray-500">TOTAL:</span>
-                        <span id="display-total" class="text-lg font-bold text-red-500">RM 0.00</span>
-                    </div>
-
-                    <button onclick="submitOrder()" class="neu-btn-primary w-full py-4 font-bold uppercase text-sm">Hantar Order</button>
-
-                    <div class="text-center">
-                        <button onclick="toggleNewCust()" class="text-[10px] text-blue-500 font-bold uppercase">+ Daftar Pelanggan Baru</button>
-                    </div>
-                </div>
-
-                <div id="new-cust-box" class="hidden neu-card p-4 space-y-2 border border-blue-200">
-                    <input id="nc-name" class="neu-input w-full" placeholder="Nama Kedai">
-                    <select id="nc-cat" class="neu-input w-full">
-                        <option value="Retail">Retail</option>
-                        <option value="Kilang">Kilang</option>
-                    </select>
-                    <input id="nc-phone" class="neu-input w-full" placeholder="601...">
-                    <button onclick="submitCustomer()" class="neu-btn w-full py-2 text-xs bg-blue-500 text-white font-bold">SIMPAN</button>
-                </div>
-            </section>
-
-            <!-- VIEW: TRACKING -->
-            <section id="view-tracking" class="app-view hidden space-y-4 pb-6">
-                <div id="tracking-list"></div>
-            </section>
-
-            <!-- VIEW: REPORT -->
-            <section id="view-report" class="app-view hidden space-y-5 pb-6">
-
-                <div class="neu-card p-5">
-                    <h3 class="text-[10px] font-bold text-gray-400 uppercase mb-3">Stok Produk</h3>
-                    <div id="stock-list"></div>
-                </div>
-
-                <div class="neu-card p-5 space-y-4">
-                    <h3 class="text-[10px] font-bold text-gray-400 uppercase">Perbelanjaan</h3>
-                    <select id="exp-cat" class="neu-input w-full">
-                        <option>Cili Kering</option>
-                        <option>Gaji</option>
-                        <option>Utiliti</option>
-                        <option>Sewa</option>
-                        <option>Lain-lain</option>
-                    </select>
-                    <input id="exp-amt" type="number" class="neu-input w-full" placeholder="Amaun RM" min="0" step="0.01">
-                    <button onclick="submitExpense()" class="neu-btn w-full py-3 font-bold text-gray-600">SIMPAN KOS</button>
-                </div>
-
-                <div class="neu-card p-5">
-                    <h3 class="text-[10px] font-bold text-gray-400 uppercase mb-3">Returns Terkini</h3>
-                    <div id="returns-list"></div>
-                </div>
-
-            </section>
-
-        </main>
-
-        <nav class="flex-shrink-0 h-20 bg-[#e0e5ec] flex items-center justify-around border-t border-white/20">
-            <button onclick="switchView('dashboard')" class="nav-btn active" id="nav-dashboard">🏠</button>
-            <button onclick="switchView('order')" class="nav-btn" id="nav-order">➕</button>
-            <button onclick="switchView('tracking')" class="nav-btn" id="nav-tracking">🚚</button>
-            <button onclick="switchView('report')" class="nav-btn" id="nav-report">📊</button>
-        </nav>
-    </div>
-
-    <script src="api.js"></script>
-    <script src="ui.js"></script>
-    <script src="app.js"></script>
+<script src="api.js?v=3"></script>
+<script src="ui.js?v=3"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>
