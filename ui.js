@@ -125,7 +125,7 @@ function tubSvg(level, weight, maxWeight, height) {
     const h = Math.round(height * (weight && maxWeight ? Math.max(.55, Math.pow(weight / maxWeight, .22)) : 1));
     const id = `tub${++tubSeq}`;
     const y = 100 - Math.min(1, Math.max(0, level)) * 70;
-    return `<svg viewBox="0 0 100 110" height="${h}" width="${Math.round(h * 100 / 110)}" aria-hidden="true">
+    return `<svg viewBox="0 0 100 104" height="${h}" width="${(h * 100 / 104).toFixed(1)}" aria-hidden="true">
         <defs><clipPath id="${id}"><path d="M15 24h70l-6 72a8 8 0 0 1-8 7H29a8 8 0 0 1-8-7z"/></clipPath></defs>
         <path d="M15 24h70l-6 72a8 8 0 0 1-8 7H29a8 8 0 0 1-8-7z" fill="#f1f4f8"/>
         <g clip-path="url(#${id})"><g class="fill" transform="translate(0 ${y})">
@@ -152,6 +152,11 @@ function tubLevel(p) {
     if (num(p[5]) <= 0) return 0;
     if (days === null) return num(p[5]) < 10 ? .15 : 1;
     return Math.max(.06, Math.min(1, days / 30));
+}
+/** "Cili Boh 200g": saiz dapat baris sendiri pada phone, supaya semua nama sama tinggi. */
+function productName(name) {
+    const m = String(name).match(/^(.+?)\s+(\d[\d.,]*\s?(?:kg|g|ml|l))$/i);
+    return m ? `${esc(m[1])} <span class="size">${esc(m[2])}</span>` : esc(name);
 }
 const maxWeight = () => Math.max(0, ...products().map(p => num(p[2])));
 
@@ -276,9 +281,9 @@ function renderOrderForm() {
     $('product-picker').innerHTML = products().map(p => `
         <label class="pick">
             <input type="radio" name="product" value="${esc(p[1])}" ${String(p[1]) === picked ? 'checked' : ''}>
-            <span class="face" style="display:block">
-                <span class="tub-art">${tubSvg(tubLevel(p), num(p[2]), max, window.innerWidth < 600 ? 72 : 92)}</span>
-                <span class="name">${esc(p[1])}</span>
+            <span class="face">
+                <span class="tub-art">${tubSvg(tubLevel(p), num(p[2]), max, window.innerWidth < 600 ? 68 : 88)}</span>
+                <span class="name">${productName(p[1])}</span>
                 <span class="price" data-price="${esc(p[1])}"></span>
             </span>
         </label>`).join('') || '<p class="empty">Tambah produk dalam Google Sheet dahulu.</p>';
@@ -298,8 +303,8 @@ function renderStock() {
             : `Cukup lebih kurang ${Math.floor(days)} hari`;
         return `
         <div class="stock">
-            <div class="tub-art">${tubSvg(tubLevel(p), num(p[2]), max, window.innerWidth < 600 ? 104 : 130)}</div>
-            <h3 class="name">${esc(p[1])}</h3>
+            <div class="tub-art">${tubSvg(tubLevel(p), num(p[2]), max, window.innerWidth < 340 ? 82 : window.innerWidth < 390 ? 88 : window.innerWidth < 600 ? 98 : 124)}</div>
+            <h3 class="name">${productName(p[1])}</h3>
             <p class="count ${isLow(p) ? 'low' : ''}">${count(stock)}</p>
             <p class="left">${left}</p>
             <button type="button" class="btn" data-act="restock" data-product="${esc(p[1])}">Tambah</button>

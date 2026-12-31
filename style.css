@@ -219,15 +219,17 @@ input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { appearance:
 .tub-art .fill { transition: transform .5s cubic-bezier(.2, .8, .2, 1); }
 .pick { position: relative; }
 .pick input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; z-index: 1; }
-.pick .face { height: 100%; padding: 12px 6px; text-align: center; border-radius: 16px; box-shadow: var(--raise-s); border: 2px solid transparent; }
+.pick .face { display: flex; flex-direction: column; height: 100%; padding: 12px 6px; text-align: center; border-radius: 16px; box-shadow: var(--raise-s); border: 2px solid transparent; }
 .pick .tub-art { height: 72px; }
 .pick input:checked + .face { box-shadow: var(--sink); border-color: var(--chili); }
 .pick input:focus-visible + .face { outline: 3px solid var(--chili); outline-offset: 2px; }
 .pick .name { display: block; margin-top: 8px; font-size: 14px; font-weight: 600; line-height: 1.25; }
-.pick .price { display: block; margin-top: 2px; font-size: 14px; color: var(--muted); }
+.pick .price { display: block; margin-top: auto; padding-top: 2px; font-size: 14px; color: var(--muted); }
 
-.tubs-stock { gap: 18px 12px; }
-.stock { display: flex; flex-direction: column; text-align: center; }
+/* Setiap tong kongsi 5 baris yang sama (gambar, nama, jumlah, teks, butang),
+   jadi jumlah dan teks sentiasa sejajar antara produk. */
+.tubs-stock { gap: 0 12px; }
+.stock { display: grid; grid-row: span 5; grid-template: subgrid / minmax(0, 1fr); padding: 9px 0; text-align: center; }
 .stock .name { margin-top: 10px; font-size: 15px; font-weight: 600; line-height: 1.25; }
 .stock .count { font-size: 26px; font-weight: 700; letter-spacing: -.03em; line-height: 1.25; font-variant-numeric: tabular-nums; }
 .stock .count.low { color: var(--chili); }
@@ -286,6 +288,9 @@ dialog .seg + .money-input { margin-top: -2px; }
 
 /* ---------- PHONE BIASA (360px) & KECIL ---------- */
 
+@media (max-width: 599px) {
+    .name .size { display: block; }
+}
 @media (max-width: 389px) {
     .seg button { padding: 0 5px; font-size: 14px; }
 }
