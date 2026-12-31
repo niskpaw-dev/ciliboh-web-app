@@ -13,7 +13,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=7">
+    <link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
 
@@ -164,7 +164,10 @@
                 <div class="head"><h2>Rekod kos</h2></div>
                 <form id="expense-form" class="panel form-panel" novalidate>
                     <div class="field">
-                        <label for="exp-cat">Jenis kos</label>
+                        <div class="label-row">
+                            <label for="exp-cat">Jenis kos</label>
+                            <button type="button" class="link" id="exp-edit" data-act="edit-types" hidden>Ubah senarai</button>
+                        </div>
                         <select id="exp-cat" class="input">
                             <option>Cili Kering</option>
                             <option>Gaji</option>
@@ -173,12 +176,20 @@
                             <option>Lain-lain</option>
                         </select>
                     </div>
+                    <div class="field" id="exp-note-box" hidden>
+                        <label for="exp-note">Nyatakan kos</label>
+                        <input id="exp-note" class="input" maxlength="80" autocomplete="off" placeholder="Contoh: plastik pembungkus">
+                    </div>
                     <div class="field">
                         <label for="exp-amt">Amaun</label>
                         <div class="money-input"><span>RM</span><input id="exp-amt" type="number" class="input" min="0" step="0.01" inputmode="decimal" placeholder="0.00"></div>
                     </div>
                     <button type="submit" class="btn primary">Simpan kos</button>
                 </form>
+                <div id="expense-recent" hidden>
+                    <h3 class="day">Kos terkini</h3>
+                    <div id="expense-list"></div>
+                </div>
             </div>
             <div>
                 <div class="head"><h2>Barang diganti</h2></div>
@@ -239,6 +250,19 @@
     </form>
 </dialog>
 
+<!-- DIALOG: JENIS KOS -->
+<dialog id="types-dialog" aria-labelledby="ty-title">
+    <form id="types-form" novalidate>
+        <div class="dlg-head"><h2 id="ty-title">Jenis kos</h2><button type="button" class="close" data-act="close" aria-label="Tutup"><svg class="icon"><use href="#i-close"/></svg></button></div>
+        <ul id="types-list" class="types"></ul>
+        <div class="field">
+            <label for="ty-name">Tambah jenis baru</label>
+            <div class="add-row"><input id="ty-name" class="input" maxlength="40" autocomplete="off"><button type="submit" class="btn primary">Tambah</button></div>
+        </div>
+        <p class="hint">Rekod kos lama kekal walaupun jenisnya dibuang.</p>
+    </form>
+</dialog>
+
 <!-- DIALOG: PELANGGAN BARU -->
 <dialog id="customer-dialog" aria-labelledby="nc-title">
     <form id="customer-form" novalidate>
@@ -278,8 +302,8 @@
 
 <div id="toast" class="toast" role="status" popover="manual"><span id="toast-text"></span><button type="button" id="toast-undo" hidden>Buat asal</button></div>
 
-<script src="api.js?v=7"></script>
-<script src="ui.js?v=7"></script>
-<script src="app.js?v=7"></script>
+<script src="api.js?v=8"></script>
+<script src="ui.js?v=8"></script>
+<script src="app.js?v=8"></script>
 </body>
 </html>

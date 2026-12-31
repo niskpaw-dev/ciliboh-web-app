@@ -232,12 +232,55 @@ async function submitRestock(btn) {
 async function submitExpense(btn) {
     const amount = round2(num($('exp-amt').value));
     const category = $('exp-cat').value;
+    const note = category === OTHER_COST ? $('exp-note').value.trim() : '';
+    if (category === OTHER_COST && !note) return invalid('exp-note', 'Nyatakan kos ini untuk apa.');
     if (amount <= 0) return invalid('exp-amt', 'Isi amaun kos.');
-    const res = await send(btn, { action: 'addExpense', category, amount, details: 'App' });
+    const res = await send(btn, { action: 'addExpense', category, amount, details: note || 'App' });
     if (!res) return;
     $('exp-amt').value = '';
-    toast(`Kos ${category} ${rm(amount)} disimpan`);
+    $('exp-note').value = '';
+    toast(`Kos ${note || category} ${rm(amount)} disimpan`);
     fetchInitialData();
+}
+
+// ---------- JENIS KOS ----------
+
+function openTypes() {
+    $('types-form').reset();
+    $('types-dialog').showModal();
+}
+
+function useTypes(types) {
+    window.db.expenseTypes = types;
+    renderExpenses();
+}
+
+async function addType(btn) {
+    const name = $('ty-name').value.trim();
+    if (!name) return invalid('ty-name', 'Isi nama jenis kos.');
+    const res = await send(btn, { action: 'editExpenseTypes', add: name });
+    if (!res) return;
+    useTypes(res.expenseTypes);
+    $('exp-cat').value = res.expenseTypes[res.expenseTypes.length - 1]; // terus dipilih
+    toggleCostNote();
+    $('ty-name').value = '';
+    toast(`${name} ditambah`);
+}
+
+async function removeType(el) {
+    const name = el.dataset.type;
+    el.disabled = true;
+    const res = await apiPost({ action: 'editExpenseTypes', remove: name });
+    el.disabled = false;
+    if (res.result !== 'success') return toast(res.error || 'Tidak dapat dibuang.', { bad: true });
+    useTypes(res.expenseTypes);
+    toast(`${name} dibuang`, {
+        undo: async () => {
+            const back = await apiPost({ action: 'editExpenseTypes', add: name });
+            if (back.result === 'success') useTypes(back.expenseTypes);
+            else toast(back.error, { bad: true });
+        }
+    });
 }
 
 // =====================================================
@@ -340,7 +383,7 @@ async function submitKey(btn) {
 
 const FORMS = {
     'order-form': submitOrder, 'customer-form': submitCustomer, 'payment-form': submitPayment,
-    'return-form': submitReturn, 'restock-form': submitRestock, 'expense-form': submitExpense, 'key-form': submitKey
+    'return-form': submitReturn, 'restock-form': submitRestock, 'expense-form': submitExpense, 'types-form': addType, 'key-form': submitKey
 };
 const ACTIONS = {
     refresh: () => fetchInitialData(),
@@ -350,7 +393,9 @@ const ACTIONS = {
     pay: el => openPayment(el.dataset.id),
     swap: el => openSwap(el.dataset.id),
     status: el => setStatus(el.dataset.id, el.dataset.status),
-    restock: el => openRestock(el.dataset.product)
+    restock: el => openRestock(el.dataset.product),
+    'edit-types': openTypes,
+    'remove-type': removeType
 };
 
 document.addEventListener('submit', e => {
@@ -385,6 +430,7 @@ document.addEventListener('click', e => {
 });
 
 $('order-form').addEventListener('input', updatePrice);
+$('exp-cat').addEventListener('change', () => { toggleCostNote(); if (!$('exp-note-box').hidden) $('exp-note').focus(); });
 $('key-dialog').addEventListener('cancel', e => e.preventDefault());
 
 // Auto-sync bila app dibuka semula atau internet kembali

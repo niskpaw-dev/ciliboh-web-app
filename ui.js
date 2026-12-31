@@ -95,10 +95,13 @@ function toast(text, { bad = false, undo = null } = {}) {
     $('toast-undo').hidden = !undo;
     $('toast-undo').onclick = () => { hideToast(); undo(); };
     el.classList.toggle('bad', bad);
-    el.classList.toggle('top', Boolean(document.querySelector('dialog[open]')));
+    // Dialog mengunci semua di luarnya, jadi mesej duduk di dalam supaya "Buat asal" boleh ditekan
+    const dialog = document.querySelector('dialog[open]');
+    hideToast();
+    (dialog || document.body).append(el);
+    el.classList.toggle('top', Boolean(dialog));
     // popover duduk atas dialog; kalau browser lama, hidden biasa
     if (el.showPopover) {
-        if (el.matches(':popover-open')) el.hidePopover();
         el.showPopover();
     } else { el.style.display = 'flex'; }
     toastTimer = setTimeout(hideToast, bad || undo ? 6000 : 3200);
@@ -172,6 +175,7 @@ function renderUI() {
     renderOrderForm();
     renderStock();
     renderReturns();
+    renderExpenses();
     setBusy(document.body.classList.contains('busy'));
 }
 
@@ -310,6 +314,39 @@ function renderStock() {
             <button type="button" class="btn" data-act="restock" data-product="${esc(p[1])}">Tambah</button>
         </div>`;
     }).join('') || '<p class="empty">Tambah produk dalam Google Sheet dahulu.</p>';
+}
+
+const OTHER_COST = 'Lain-lain';
+
+function renderExpenses() {
+    // Backend 3.0 tak hantar senarai: guna pilihan asal dalam index.html
+    const types = window.db.expenseTypes;
+    $('exp-edit').hidden = !types;
+    if (types) {
+        const chosen = $('exp-cat').value;
+        const all = [...types, OTHER_COST];
+        $('exp-cat').innerHTML = all.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join('');
+        $('exp-cat').value = all.includes(chosen) ? chosen : all[0];
+        $('types-list').innerHTML = types.map(t => `
+            <li><span>${esc(t)}</span><button type="button" class="close" data-act="remove-type" data-type="${esc(t)}" aria-label="Buang ${esc(t)}"><svg class="icon"><use href="#i-close"/></svg></button></li>`).join('')
+            + `<li><span>${OTHER_COST}</span><small>Sentiasa ada</small></li>`;
+    }
+    toggleCostNote();
+
+    const list = (window.db.expenses || []).slice(0, 5);
+    $('expense-recent').hidden = !list.length;
+    $('expense-list').innerHTML = list.map(x => {
+        const note = x[2] && x[2] !== 'App' ? String(x[2]) : '';
+        return `
+        <div class="row"><div class="row-main">
+            <b>${esc(note || x[1])}</b><span class="amount">${rm(x[3])}</span>
+            <span class="sub">${note ? esc(x[1]) : ''}</span><span class="sub">${esc(dayLabel(x[0]))}</span>
+        </div></div>`;
+    }).join('');
+}
+
+function toggleCostNote() {
+    $('exp-note-box').hidden = $('exp-cat').value !== OTHER_COST;
 }
 
 function renderReturns() {

@@ -184,6 +184,7 @@ input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { appearance:
 .row b { font-size: 17px; font-weight: 600; overflow-wrap: anywhere; }
 .row .amount { font-size: 17px; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .row .sub { font-size: 14px; color: var(--muted); }
+.row-main > .sub:last-child { text-align: right; }
 .row .pay { font-size: 14px; font-weight: 600; text-align: right; }
 .pay-paid { color: var(--leaf); }
 .pay-partial { color: var(--amber); }
@@ -256,6 +257,13 @@ input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { appearance:
 
 .report { display: grid; gap: 26px; }
 .report > div { min-width: 0; }
+#expense-recent { margin-top: 22px; }
+.types { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.types li { display: flex; align-items: center; justify-content: space-between; min-height: 50px; border-bottom: 1px solid var(--line); font-weight: 500; }
+.types li span { overflow-wrap: anywhere; }
+.types small { font-size: 14px; font-weight: 400; color: var(--muted); }
+.add-row { display: flex; gap: 12px; }
+.add-row .btn { flex: none; }
 
 /* ---------- DIALOG & TOAST ---------- */
 
