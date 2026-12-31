@@ -1,7 +1,7 @@
 // Buka app walaupun tiada internet.
 // Rangkaian dahulu, cache sebagai sandaran: kod baru sentiasa menang.
-const CACHE = 'ciliboh-v3';
-const SHELL = ['./', 'index.html', 'style.css?v=3', 'api.js?v=3', 'ui.js?v=3', 'app.js?v=3', 'manifest.webmanifest', 'icon-192.png'];
+const CACHE = 'ciliboh-v4';
+const SHELL = ['./', 'index.html', 'style.css?v=4', 'api.js?v=4', 'ui.js?v=4', 'app.js?v=4', 'manifest.webmanifest', 'icon-192.png'];
 
 self.addEventListener('install', e => {
     e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

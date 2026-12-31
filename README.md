@@ -1,4 +1,4 @@
-CiliBoh™ - Smart Factory Ordering System
+CiliGo - Smart Factory Ordering System
 An Integrated SME Management Solution for Chili Paste Producers
 ![alt text](https://img.shields.io/badge/Version-1.0.0-red)
 
@@ -7,7 +7,7 @@ An Integrated SME Management Solution for Chili Paste Producers
 ![alt text](https://img.shields.io/badge/Platform-Web--App-orange)
 
 📌 Projek Overview
-CiliBoh System adalah sistem pengurusan pesanan (Ordering System) berasaskan web yang direka khusus untuk pengilang IKS. Sistem ini memudahkan proses pesanan B2B, pemantauan stok, pengurusan hutang (credit terms), dan laporan keuntungan dalam satu paparan skrin tunggal (Single Screen Viewport).
+CiliGo adalah sistem pengurusan pesanan (Ordering System) berasaskan web yang direka khusus untuk pengilang IKS. Sistem ini memudahkan proses pesanan B2B, pemantauan stok, pengurusan hutang (credit terms), dan laporan keuntungan dalam satu paparan skrin tunggal (Single Screen Viewport).
 Dibina dengan estetika Neumorphism, sistem ini memberikan pengalaman UI/UX yang moden, bersih, dan interaktif.
 
 ✨ Ciri-Ciri Utama

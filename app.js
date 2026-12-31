@@ -269,7 +269,7 @@ Baki: ${rm(o.total - o.paid)}
 
 Akan kemaskini bila siap diproses 🌶️
 
-- Cili Boh`;
+- CiliGo`;
 }
 
 function buildStatusUpdate(o) {
@@ -279,7 +279,7 @@ function buildStatusUpdate(o) {
         Delivery: `Order #${o.id} dah dihantar 🚚\n\nSila confirm bila terima ya.`,
         Completed: `Order #${o.id} dah selesai ✓\nTerima kasih atas sokongan! 🙏`
     }[o.delivery];
-    return `Salam ${o.cust},\n${body}\n\n- Cili Boh`;
+    return `Salam ${o.cust},\n${body}\n\n- CiliGo`;
 }
 
 function buildPaymentReminder(o) {
@@ -292,7 +292,7 @@ Baki: ${rm(o.balance)}
 
 Boleh transfer? Terima kasih 🙏
 
-- Cili Boh`;
+- CiliGo`;
 }
 
 // =====================================================
