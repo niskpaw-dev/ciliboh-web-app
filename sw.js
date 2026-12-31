@@ -1,7 +1,7 @@
 // Buka app walaupun tiada internet.
 // Rangkaian dahulu, cache sebagai sandaran: kod baru sentiasa menang.
-const CACHE = 'ciliboh-v5';
-const SHELL = ['./', 'index.html', 'style.css?v=5', 'api.js?v=5', 'ui.js?v=5', 'app.js?v=5', 'manifest.webmanifest', 'logo-ciligo.webp', 'favicon-ciligo.png', 'ciligo-192.png'];
+const CACHE = 'ciliboh-v6';
+const SHELL = ['./', 'index.html', 'style.css?v=6', 'api.js?v=6', 'ui.js?v=6', 'app.js?v=6', 'manifest.webmanifest', 'logo-ciligo.webp', 'favicon-ciligo.png', 'ciligo-192.png'];
 
 self.addEventListener('install', e => {
     e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

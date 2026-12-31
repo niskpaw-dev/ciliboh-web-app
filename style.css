@@ -116,6 +116,7 @@ h2 { font-size: 20px; font-weight: 700; letter-spacing: -.02em; }
     border: 1px solid transparent; border-radius: 13px; background: var(--bg); box-shadow: var(--sink);
     appearance: none;
 }
+.input:focus-visible { outline-width: 2px; outline-offset: 0; }
 .input::placeholder { color: #6a7382; opacity: 1; }
 .input[aria-invalid="true"] { border-color: var(--chili); }
 select.input {
@@ -129,8 +130,8 @@ input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { appearance:
 .money-input span { font-weight: 600; color: var(--muted); }
 
 .seg { display: flex; border-radius: 14px; padding: 4px; box-shadow: var(--sink); }
-.seg button { flex: 1; min-height: 44px; padding: 0 10px; border-radius: 10px; font-size: 15px; font-weight: 500; color: var(--muted); white-space: nowrap; }
-.seg button[aria-pressed="true"] { color: var(--ink); font-weight: 700; background: #eef1f5; box-shadow: 1px 2px 4px var(--dark); }
+.seg button { flex: 1 1 auto; min-height: 44px; padding: 0 10px; border-radius: 10px; font-size: 15px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+.seg button[aria-pressed="true"] { color: var(--ink); background: #eef1f5; box-shadow: 1px 2px 4px var(--dark); }
 .seg-small button { font-size: 14px; }
 
 .form-panel { display: grid; gap: 20px; }
@@ -212,7 +213,7 @@ input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { appearance:
 
 /* ---------- TONG CILI BOH ---------- */
 
-.tubs { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 12px; }
+.tubs { display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 12px; }
 .tub-art { height: 104px; display: flex; align-items: flex-end; justify-content: center; }
 .tub-art svg { display: block; overflow: visible; }
 .tub-art .fill { transition: transform .5s cubic-bezier(.2, .8, .2, 1); }
@@ -283,7 +284,11 @@ dialog .seg + .money-input { margin-top: -2px; }
 .toast.bad { background: var(--chili-deep); }
 .toast button { min-height: 44px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
 
-/* ---------- PHONE KECIL ---------- */
+/* ---------- PHONE BIASA (360px) & KECIL ---------- */
+
+@media (max-width: 389px) {
+    .seg button { padding: 0 5px; font-size: 14px; }
+}
 
 @media (max-width: 359px) {
     :root { --gap: 14px; }
