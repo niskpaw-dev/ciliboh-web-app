@@ -129,7 +129,7 @@ function tubSvg(level, weight, maxWeight, height) {
         <defs><clipPath id="${id}"><path d="M15 24h70l-6 72a8 8 0 0 1-8 7H29a8 8 0 0 1-8-7z"/></clipPath></defs>
         <path d="M15 24h70l-6 72a8 8 0 0 1-8 7H29a8 8 0 0 1-8-7z" fill="#f1f4f8"/>
         <g clip-path="url(#${id})"><g class="fill" transform="translate(0 ${y})">
-            <path d="M0 4c9-5 17-5 26-1s17 4 26 0 17-4 26 0 14 3 22 0v110H0z" fill="#b3201a"/>
+            <path d="M0 4c9-5 17-5 26-1s17 4 26 0 17-4 26 0 14 3 22 0v110H0z" fill="#c4141a"/>
             <g fill="#f0b95a"><ellipse cx="33" cy="16" rx="2.1" ry="1.4"/><ellipse cx="52" cy="27" rx="2.1" ry="1.4" transform="rotate(35 52 27)"/><ellipse cx="68" cy="14" rx="2.1" ry="1.4" transform="rotate(-25 68 14)"/><ellipse cx="38" cy="42" rx="2.1" ry="1.4" transform="rotate(-40 38 42)"/><ellipse cx="66" cy="49" rx="2.1" ry="1.4"/><ellipse cx="47" cy="62" rx="2.1" ry="1.4" transform="rotate(20 47 62)"/></g>
         </g></g>
         <path d="M15 24h70l-6 72a8 8 0 0 1-8 7H29a8 8 0 0 1-8-7z" fill="none" stroke="#8a96a8" stroke-width="2"/>

@@ -13,8 +13,8 @@
     --line: #c9d1dc;
     --ink: #23262d;
     --muted: #545d6b;
-    --chili: #b3201a;
-    --chili-deep: #8c1510;
+    --chili: #c4141a;
+    --chili-deep: #9a0f14;
     --leaf: #1b6340;
     --amber: #84500a;
 
@@ -55,9 +55,11 @@ button { cursor: pointer; border: 0; background: none; padding: 0; }
 .topbar {
     grid-area: top;
     display: flex; align-items: center; justify-content: space-between; gap: 12px;
-    padding: calc(12px + env(safe-area-inset-top)) var(--gap) 10px;
+    padding: calc(6px + env(safe-area-inset-top)) var(--gap) 4px;
 }
-.brand { font-size: 24px; font-weight: 700; letter-spacing: -.03em; line-height: 1.1; color: var(--chili); }
+.brand { line-height: 0; }
+.brand img { width: 84px; height: auto; }
+.key-logo { width: 190px; height: auto; margin: 4px auto -4px; }
 .sync { display: flex; align-items: center; gap: 8px; min-height: 44px; color: var(--muted); font-size: 14px; }
 .sync .icon { width: 20px; height: 20px; }
 .busy .sync .icon { animation: turn 1s linear infinite; }
@@ -200,7 +202,7 @@ input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { appearance:
 .job .actions .btn { flex: 1 1 0; padding: 0 8px; white-space: nowrap; }
 .steps { display: grid; grid-template-columns: repeat(4, 1fr); border-radius: 14px; box-shadow: var(--sink); padding: 4px; margin-top: auto; }
 .steps button { min-height: 46px; font-size: 14px; font-weight: 500; color: var(--muted); border-radius: 0; transition: background .2s, color .2s; }
-.steps button.past { background: #edd0cf; color: #6f130f; }
+.steps button.past { background: #f0cfd0; color: #7a0d11; }
 .steps button.now { background: var(--chili); color: #fff; font-weight: 700; }
 .steps button:first-child { border-radius: 10px 0 0 10px; }
 .steps button:last-child { border-radius: 0 10px 10px 0; }
@@ -298,6 +300,7 @@ dialog .seg + .money-input { margin-top: -2px; }
 
 @media (min-width: 600px) {
     :root { --gap: 28px; }
+    .brand img { width: 104px; }
     dialog { margin: auto; border-radius: 24px; padding-bottom: 24px; }
     .tub-art { height: 130px; }
     .pick .tub-art { height: 92px; }
@@ -312,7 +315,7 @@ dialog .seg + .money-input { margin-top: -2px; }
     :root { --gap: 36px; }
     .app { grid-template: auto minmax(0, 1fr) / 212px minmax(0, 1fr); grid-template-areas: "top main" "nav main"; }
     .topbar { flex-direction: column; align-items: flex-start; gap: 2px; padding: 30px 24px 20px; }
-    .brand { font-size: 30px; }
+    .brand img { width: 156px; }
     .nav { grid-template-columns: 1fr; align-content: start; gap: 8px; border: 0; padding: 0 16px; }
     .nav button { flex-direction: row; justify-content: flex-start; gap: 12px; padding: 0 14px; font-size: 16px; }
     main { padding-top: 32px; padding-bottom: 40px; }
@@ -328,7 +331,7 @@ dialog .seg + .money-input { margin-top: -2px; }
 
 @media (hover: hover) {
     .btn:not(.primary):not(.off):hover { color: var(--chili); }
-    .btn.primary:hover, .owed:hover { background: #a11b15; }
+    .btn.primary:hover, .owed:hover { background: #ae1117; }
     .nav button:not([aria-current]):hover, .seg button:hover, .steps button:not(.now):not(.past):hover { color: var(--ink); }
 }
 

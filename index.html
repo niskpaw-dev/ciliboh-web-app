@@ -8,12 +8,12 @@
     <meta name="robots" content="noindex">
     <title>CiliGo</title>
     <link rel="manifest" href="manifest.webmanifest">
-    <link rel="icon" href="icon-192.png">
-    <link rel="apple-touch-icon" href="icon-192.png">
+    <link rel="icon" type="image/png" href="favicon-ciligo.png">
+    <link rel="apple-touch-icon" href="ciligo-apple-180.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=4">
+    <link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 
@@ -35,7 +35,7 @@
 <div class="app">
 
     <header class="topbar">
-        <h1 class="brand">CiliGo</h1>
+        <h1 class="brand"><img src="logo-ciligo.webp" width="480" height="417" alt="CiliGo"></h1>
         <button type="button" class="sync" data-act="refresh" aria-label="Muat semula data">
             <span id="sync-text" role="status">Memuatkan</span>
             <svg class="icon"><use href="#i-sync"/></svg>
@@ -268,6 +268,7 @@
 <!-- DIALOG: KATA LALUAN -->
 <dialog id="key-dialog" aria-labelledby="key-title">
     <form id="key-form" novalidate>
+        <img class="key-logo" src="logo-ciligo.webp" width="480" height="417" alt="CiliGo">
         <div class="dlg-head"><h2 id="key-title">Masukkan kata laluan</h2></div>
         <p id="key-text">Sekali sahaja untuk peranti ini.</p>
         <div class="field"><label for="key-input">Kata laluan</label><input id="key-input" class="input" type="password" autocomplete="current-password"></div>
@@ -277,8 +278,8 @@
 
 <div id="toast" class="toast" role="status" popover="manual"><span id="toast-text"></span><button type="button" id="toast-undo" hidden>Buat asal</button></div>
 
-<script src="api.js?v=4"></script>
-<script src="ui.js?v=4"></script>
-<script src="app.js?v=4"></script>
+<script src="api.js?v=5"></script>
+<script src="ui.js?v=5"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>
